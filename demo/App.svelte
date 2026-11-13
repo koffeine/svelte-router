@@ -24,8 +24,8 @@ init(
 
 <!-- Link navigation -->
 <div>
-	<a href={link('/page/first')} class:active={route.pathname === '/page/first'}>Page: first</a>
-	<a href={link('/page/second')} class:active={route.pathname === '/page/second'}>Page: second</a>
+	<a href={link('/page/first')} class={{ active: route.pathname === '/page/first' }}>Page: first</a>
+	<a href={link('/page/second')} class={{ active: route.pathname === '/page/second' }}>Page: second</a>
 </div>
 
 <!-- API navigation -->
