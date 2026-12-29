@@ -56,6 +56,9 @@ export const init: (
 
 ) => Promise<void>;
 
+/** Remove navigation listeners and clear the current route */
+export const destroy: () => void;
+
 /** Prefix pathname with base url and add search params */
 export const link: (
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { init, link, navigate } from '../src/index.js';
+import { destroy, init, link, navigate, route } from '../src/index.js';
 import { check, mock } from './utils.js';
 
 /** @param {import('../src/index.js').PublicRouteConfig[]} routeConfigs */
@@ -47,6 +47,37 @@ test('should handle back/forward navigation', async () => {
 	});
 
 	check({ component: 'Page', pathname: '/page' });
+});
+
+test('should clear the route and stop handling history changes on destroy', async () => {
+	await setup([
+		{ pathname: '/', component: mock('Index') },
+		{ pathname: '/page/:id', component: mock('Page') }
+	]);
+
+	await navigate('/page/1', { searchParams: { order: 'desc' } });
+	destroy();
+	destroy();
+
+	history.replaceState(null, '', '/svelte-router');
+	window.dispatchEvent(new PopStateEvent('popstate'));
+	await Promise.resolve();
+
+	expect(route).toStrictEqual({ component: null, pathname: '', params: {}, searchParams: {} });
+	expect(link('/page')).toBe('/page');
+});
+
+test('should ignore a pending component after destroying and reinitializing the router', async () => {
+	const { promise, resolve } = Promise.withResolvers();
+	const pending = setup([ { pathname: '/', component: () => promise } ]);
+
+	destroy();
+	await setup([ { pathname: '/', component: mock('New') } ]);
+
+	resolve(mock('Old')());
+	await pending;
+
+	check({ component: 'New', pathname: '/' });
 });
 
 test('should not add trailing \'?\'', async () => {

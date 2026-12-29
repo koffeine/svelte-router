@@ -95,3 +95,14 @@ Numbers:
 <!-- API navigation -->
 <button type="button" onclick={() => navigate(route.pathname, { searchParams, replace: true })}>Reverse numbers (replace the current history entry)</button>
 ```
+
+## Cleanup
+
+If your app can be unmounted, call `destroy()` to remove the click and history listeners and clear the current route. You can call `init()` again when the app remounts.
+
+```js
+import { onDestroy } from 'svelte';
+import { destroy } from '@koffeine/svelte-router';
+
+onDestroy(destroy);
+```

@@ -1,7 +1,7 @@
-import { test } from 'vitest';
+import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { init } from '../src/index.js';
+import { destroy, init } from '../src/index.js';
 import { check, mock } from './utils.js';
 import Link from './Link.svelte';
 
@@ -130,6 +130,22 @@ test('should not navigate when link has download attribute', async () => {
 	await page.getByRole('link', { name: 'Download attribute' }).click();
 
 	check({ component: 'Index', pathname: '/' });
+});
+
+test('should stop intercepting links on destroy', async () => {
+	await setup([ { pathname: '/', component: mock('Index') } ]);
+	destroy();
+
+	let intercepted;
+
+	window.addEventListener('click', (event) => {
+		intercepted = event.defaultPrevented;
+		event.preventDefault();
+	}, { once: true });
+
+	await page.getByRole('link', { name: 'Valid link' }).click();
+
+	expect(intercepted).toBe(false);
 });
 
 test('should navigate for a valid nested link', async () => {

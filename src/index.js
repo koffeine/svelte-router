@@ -67,15 +67,23 @@ const notify = async () => {
 	pathname = pathname.slice(baseUrl.length) || '/';
 
 
-	const routeConfig = routeConfigs.find((r) => r.pattern.test({ pathname }));
+	const configs = routeConfigs;
+	const routeConfig = configs.find((r) => r.pattern.test({ pathname }));
 
 	if (!routeConfig) {
 		throw new Error(`No route found for pathname '${pathname}'`);
 	}
 
 	if (routeConfig.component) {
+		const { default: component } = await routeConfig.component();
+
+		// The router may have been destroyed or reinitialized while loading.
+		if (configs !== routeConfigs) {
+			return;
+		}
+
 		setRoute({
-			component: (await routeConfig.component()).default,
+			component,
 			pathname,
 			params: Object.fromEntries(
 				Object.entries(/** @type {URLPatternResult} */ (routeConfig.pattern.exec({ pathname })).pathname.groups)
@@ -109,4 +117,13 @@ const onClick = async (event) => {
 	event.preventDefault();
 
 	await doNavigate(anchor.pathname + anchor.search, false);
+};
+
+export const destroy = () => {
+	window.removeEventListener('popstate', notify);
+	document.removeEventListener('click', onClick);
+
+	routeConfigs = [];
+	baseUrl = '';
+	setRoute({ component: null, pathname: '', params: {}, searchParams: {} });
 };
